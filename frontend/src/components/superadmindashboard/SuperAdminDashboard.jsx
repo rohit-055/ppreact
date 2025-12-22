@@ -104,6 +104,8 @@ export default function SuperAdminDashboard() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [courses, setCourses] = useState([]);
+const [resultsList, setResultsList] = useState([]);
+const [resultsSearch, setResultsSearch] = useState("");
 
   useEffect(() => {
   const fetchUsers = async () => {
@@ -210,6 +212,20 @@ useEffect(() => {
 
   // Success stories
   const [stories, setStories] = useState([]);
+  const fetchResults = async () => {
+  try {
+    const res = await fetch(`${API_BASE}/results`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (!res.ok) throw new Error("Failed to fetch results");
+    const data = await res.json();
+    setResultsList(data.data ?? data ?? []);
+  } catch (err) {
+    console.error("Failed to fetch results:", err);
+    setResultsList([]);
+  }
+};
+
 
   // Latest updates
   const [notices, setNotices] = useState([
@@ -1864,6 +1880,17 @@ const handleDelete = async (courseId) => {
             <CheckCircle2 className="text-yellow-400" />
             <span>Success Stories</span>
           </button>
+          {/* <button
+          onClick={() => setActiveTab("results")}
+          className={`w-full flex items-center gap-3 p-4 rounded-xl text-left transition-colors ${
+            activeTab === "results" ? "bg-gradient-to-r from-red-600 to-blue-700" : "bg-gray-800"
+          }`}
+        >
+          <BarChart3 className="text-yellow-400" />
+          <span>Results</span>
+        </button> */}
+
+
           
           <button 
             onClick={() => setActiveTab("updates")} 
@@ -1897,6 +1924,64 @@ const handleDelete = async (courseId) => {
                 <AssignAssessment />
               </div>
             </motion.div>}
+            {/* {activeTab === "results" && (
+  <motion.div key="results" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+    <Section title="Results" icon={BarChart3} actions={
+      <div className="flex items-center gap-2">
+        <Input placeholder="Search name / belt / assessment..." value={resultsSearch} onChange={(e)=>setResultsSearch(e.target.value)} />
+        <Button onClick={() => { fetchResults(); fetchCertificates?.(); refetchCourses?.(); }} className="bg-gradient-to-r from-red-600 to-blue-700 text-white">Refresh</Button>
+      </div>
+    }>
+      <div className="overflow-x-auto">
+        <table className="min-w-full text-sm">
+          <thead>
+            <tr className="text-left text-gray-300">
+              <th className="p-2">#</th>
+              <th className="p-2">Name</th>
+              <th className="p-2">Belt No</th>
+              <th className="p-2">Assessment</th>
+              <th className="p-2">Duration</th>
+              <th className="p-2">Score</th>
+              <th className="p-2">Result PDF</th>
+              <th className="p-2">Certificate</th>
+              <th className="p-2">Generated</th>
+            </tr>
+          </thead>
+          <tbody>
+            {resultsList
+              .filter(r => !resultsSearch || JSON.stringify({
+                name: r.username || r.name || r.user?.name,
+                belt: r.belt || r.belt_no || r.user?.belt,
+                assessment: r.assessment_title || r.assessment?.title
+              }).toLowerCase().includes(resultsSearch.toLowerCase()))
+              .map((r, idx) => (
+                <tr key={r.id || idx} className="border-t border-gray-700 text-gray-200">
+                  <td className="p-2">{idx + 1}</td>
+                  <td className="p-2">{r.username || r.name || r.user?.name || "-"}</td>
+                  <td className="p-2">{r.belt || r.belt_no || r.user?.belt || "-"}</td>
+                  <td className="p-2">{r.assessment_title || r.assessment?.title || "-"}</td>
+                  <td className="p-2">{r.duration ? `${r.duration} min` : (r.assessment?.duration ? `${r.assessment.duration} min` : "-")}</td>
+                  <td className="p-2">{r.score != null ? `${r.score} ${r.percentage ? `(${r.percentage}%)` : ""}` : "-"}</td>
+                  <td className="p-2">
+                    {r.result_pdf_url ? (
+                      <a href={r.result_pdf_url} target="_blank" rel="noreferrer" className="text-blue-400 underline">View</a>
+                    ) : <span className="text-gray-500">—</span>}
+                  </td>
+                  <td className="p-2">
+                    {r.certificate_url ? (
+                      <a href={r.certificate_url} target="_blank" rel="noreferrer" className="text-green-400 underline">View</a>
+                    ) : <span className="text-gray-500">—</span>}
+                  </td>
+                  <td className="p-2">{new Date(r.created_at || r.createdAt || Date.now()).toLocaleString()}</td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </div>
+    </Section>
+  </motion.div>
+)} */}
+
             {activeTab === "course" && <motion.div key="course" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><FeatureCourse /></motion.div>}
             {activeTab === "assessment" && <motion.div key="assessment" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><AssessmentManagement /></motion.div>}
             {activeTab === "stories" && <motion.div key="stories" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><SuccessStories /></motion.div>}

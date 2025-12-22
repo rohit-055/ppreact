@@ -1,6 +1,18 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+
+
 import { Users, ClipboardList, BarChart2, LayoutDashboard } from "lucide-react";
+// import { Section } from "./ui/section";
+import { Label } from "./ui/label";
+import { Button } from "./ui/button";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent
+} from "./ui/card";
+
 import {
   LineChart,
   Line,
@@ -16,12 +28,27 @@ import {
 import { saveAs } from "file-saver";
 
 const API_BASE = "http://localhost:5000/api";
+
+// const token = localStorage.getItem("authToken") || localStorage.getItem("token");
+
 const token = localStorage.getItem("authToken");
+console.log("ADMIN TOKEN =", token);
+
 
 const AdminDashboard = () => {
+  const [pageLoading, setPageLoading] = useState(true);
   // Tabs
   const [activeTab, setActiveTab] = useState("dashboard");
   const [userSubTab, setUserSubTab] = useState("Add");
+ const [certificateList, setCertificateList] = useState([]);
+const [certSearch, setCertSearch] = useState("");
+const [resultsList, setResultsList] = useState([]);   // results metadata (result PDFs)
+const [resultsSearch, setResultsSearch] = useState("");
+const [results, setResults] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [generatingId, setGeneratingId] = useState(null);
+  const [assignedList, setAssignedList] = useState([]);
+const [loadingAssigned, setLoadingAssigned] = useState(false);
 
   // Core Data
   const [users, setUsers] = useState([]);
@@ -100,7 +127,19 @@ const AdminDashboard = () => {
       { day: "Fri", value: 6 },
     ],
   };
-
+  useEffect(() => {
+  const timer = setTimeout(() => setPageLoading(false), 2000);
+  return () => clearTimeout(timer);
+}, []);
+const Section = ({ title, icon: Icon, children, actions }) => (
+    <Card className="rounded-2xl bg-gray-800 border-gray-700">
+      <CardHeader className="flex flex-row items-center justify-between">
+        <div className="flex items-center gap-2"><Icon className="w-5 h-5 text-gray-400" /><CardTitle className="text-white">{title}</CardTitle></div>
+        {actions}
+      </CardHeader>
+      <CardContent>{children}</CardContent>
+    </Card>
+  );
   /** ---------------- FETCH DATA ---------------- */
   const fetchData = async () => {
     try {
@@ -115,6 +154,28 @@ const AdminDashboard = () => {
       console.error("❌ Fetch failed:", err);
     }
   };
+  const unassign = async (assignId) => {
+  if (!matchedUser) return alert("User not selected");
+  if (!window.confirm("Remove this assigned assessment?")) return;
+
+  try {
+    const res = await fetch(`${API_BASE}/assigned_assessments/${assignId}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    if (!res.ok) {
+      const data = await res.json();
+      throw new Error(data.message || `Status ${res.status}`);
+    }
+
+    alert("Assignment removed");
+    await loadAssigned();
+
+  } catch (err) {
+    alert("Unassign failed: " + err.message);
+  }
+};
 
   useEffect(() => { fetchData(); }, []);
 
@@ -152,18 +213,56 @@ const AdminDashboard = () => {
     );
   }, [filterUser, filterCourse, startDate, endDate, assessments]);
 
-  /** ---------------- ASSIGNMENT ---------------- */
-  const assignAssessment = async (userId, assessmentId) => {
-    try {
-      await axios.post(`${API_BASE}/assessments/assign`, { userId, assessmentId }, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      alert("✅ Assessment assigned!");
-    } catch (err) {
-      console.error("❌ Assign failed:", err.response?.data || err.message);
-      alert("❌ Assignment failed: " + (err.response?.data?.error || err.response?.data?.message || "Server error"));
-    }
-  };
+  const assignAssessment = async (user_Id, assessment_Id) => {
+  try {
+    await axios.post(
+      `${API_BASE}/assessments/assign`,
+      {
+        user_id: user_Id,
+        assessment_id: assessment_Id
+      },
+      {
+        headers: { Authorization: `Bearer ${token}` }
+      }
+    );
+
+    alert("✅ Assessment assigned!");
+    loadAssigned(); // refresh table
+  } catch (err) {
+    console.error("❌ Assign failed:", err.response?.data || err.message);
+    alert(
+      "❌ Assignment failed: " +
+        (err.response?.data?.error ||
+          err.response?.data?.message ||
+          "Server error")
+    );
+  }
+};
+
+const loadAssigned = async () => {
+  if (!matchedUser) return;
+
+  setLoadingAssigned(true);
+
+  try {
+    const res = await axios.get(
+      `${API_BASE}/assessments/assigned/${matchedUser.id}`,
+      {
+        headers: { Authorization: `Bearer ${token}` }
+      }
+    );
+
+    setAssignedList(res.data || []);
+  } catch (e) {
+    console.error(e);
+  }
+
+  setLoadingAssigned(false);
+};
+
+useEffect(() => {
+  if (matchedUser) loadAssigned();
+}, [matchedUser]);
 
   const handleVerifyBelt = async () => {
     if (!beltInput) return alert("Enter a belt number");
@@ -184,6 +283,60 @@ const AdminDashboard = () => {
       setAvailableCourses([]);
     }
   };
+   async function fetchResults() {
+  try {
+    setLoading(true);
+
+    const res = await axios.get(
+      `${API_BASE}/admin/results`,
+      {
+        headers: { Authorization: `Bearer ${token}` }
+      }
+    );
+
+    const rows = res.data?.data ?? [];
+
+    setResults(rows);
+
+  } catch (err) {
+    console.error("fetchResults error:", err);
+    alert("Failed to load admin results");
+    setResults([]);
+  } finally {
+    setLoading(false);
+  }
+}
+
+
+  async function handleGenerate(resultId) {
+    if (!window.confirm("Generate certificate for this result?")) return;
+    try {
+      setGeneratingId(resultId);
+      const res = await axios.post(
+        `${API_BASE}/admin/certificates/generate`,
+        { resultId },
+        { headers: token ? { Authorization: `Bearer ${token}` } : {} }
+      );
+
+      // If backend returns certificate_url immediately, you might show it
+      const certificate_url = res.data?.certificate_url || res.data?.data?.certificate_url;
+      if (certificate_url) {
+        alert("Certificate generated successfully.");
+      } else {
+        alert("Generation triggered. Refresh to see status.");
+      }
+      await fetchResults();
+    } catch (err) {
+      console.error("Generation error:", err);
+      alert("Certificate generation failed: " + (err.response?.data?.message || err.message));
+    } finally {
+      setGeneratingId(null);
+    }
+  }
+useEffect(() => {
+  // fetchCertificates();
+  fetchResults();
+}, []);
 
   /** ---------------- CSV ---------------- */
   const downloadCSV = () => {
@@ -247,6 +400,26 @@ const AdminDashboard = () => {
     const res = await axios.get(`/api/admin/users/${searchKey}/achievements`);
     setUserAchievements(res.data);
   };
+//   const fetchCertificates = async () => {
+//   try {
+//     const res = await axios.get(`${API_BASE}/certificates`, {
+//       headers: { Authorization: `Bearer ${token}` }
+//     });
+//     setCertificateList(res.data.data || []);
+//   } catch (err) {
+//     console.log("❌ Failed to load certificates", err);
+//   }
+// };
+function FindUser({ users = [], onSelect, label = "Find" }) {
+  const [key, setKey] = useState("");
+
+  const found = users.find(
+    (u) =>
+      u.email === key ||
+      u.mobile === key ||
+      u.belt === key
+  );
+};
 
   /** ---------------- UI HELPERS ---------------- */
   const MetricCard = ({ title, value, data }) => (
@@ -262,7 +435,20 @@ const AdminDashboard = () => {
   );
 
 
+// loader
+if (pageLoading) {
+  return (
+    <div className="flex flex-col items-center justify-center h-screen bg-black text-white">
+      <h1 className="text-3xl font-bold mb-6 animate-pulse tracking-wide">
+        Welcome to DTS / RTS Portal
+      </h1>
 
+      <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+
+      <p className="mt-4 text-gray-400">Loading dashboard...</p>
+    </div>
+  );
+}
 
   return (
   <div className="relative min-h-screen bg-black overflow-hidden flex">
@@ -292,7 +478,7 @@ const AdminDashboard = () => {
             <img src="/images/logoo.png" alt="Punjab Police Logo" className="w-8 h-8" />
           </div>
           <div>
-            <span className="text-yellow-400 font-bold">Admin Panel</span>
+            <span className="text-yellow-400 font-bold">DTS/RTS Portal</span>
             <p className="text-gray-400 text-sm">Punjab Police</p>
           </div>
         </div>
@@ -330,6 +516,24 @@ const AdminDashboard = () => {
           >
             <BarChart2 size={20} className="text-yellow-400" /> View Reports
           </button>
+           <button
+            className={`flex items-center rounded-xl gap-3 w-full text-left p-2 x-2 py-4 ${
+              activeTab === "certificates" ? "bg-gradient-to-r from-red-600 to-blue-700" : "bg-gray-800"
+            }`}
+            onClick={() => setActiveTab("certificates")}
+          >
+            <BarChart2 size={20} className="text-yellow-400" /> Certificates
+          </button>
+          <button
+            className={`flex items-center rounded-xl gap-3 w-full text-left p-2 x-2 py-4 ${
+              activeTab === "results" ? "bg-gradient-to-r from-red-600 to-blue-700" : "bg-gray-800"
+            }`}
+            onClick={() => setActiveTab("results")}
+          >
+            <BarChart2 size={20} className="text-yellow-400" /> Results
+          </button>
+
+          
         </nav>
         <div className="p-4 text-sm">
           Logged in as <br />
@@ -612,86 +816,283 @@ const AdminDashboard = () => {
 
             
         
+{activeTab === "assign" && (
+  <div className="bg-gray-700 p-6 rounded shadow">
+    <h3 className="mb-4 font-semibold text-gray-200 border-b border-white/10 pb-2">
+      Assign Assessment
+    </h3>
 
-        {/* Assign Assessments */}
-        {activeTab === "assign" && (
-          <div className="bg-gray-700 p-6 rounded shadow grid grid-cols-1 md:grid-cols-4 gap-4">
-  {/* Belt No Input */}
-  <input
-    type="text"
-    placeholder="Enter Belt No"
-    className="border p-2 rounded"
-    value={beltInput}
-    onChange={(e) => setBeltInput(e.target.value)}
-  />
-  <button
-    className="bg-gradient-to-r from-red-600 to-blue-700 text-gray-200 px-4 py-2 rounded"
-    onClick={handleVerifyBelt}
-  >
-    Verify User
-  </button>
+    {/* 1️⃣ User Verification */}
+    <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-6">
 
- {/* Course Dropdown */}
-<select
-  className="border p-2 rounded"
-  value={selectedCourse}
-  onChange={async (e) => {
-    const courseId = e.target.value;
-    setSelectedCourse(courseId);
-    setSelectedAssessment(""); // reset assessment
-    if (courseId) {
-      try {
-        const res = await axios.get(`${API_BASE}/assessments/by-course/${courseId}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        setAvailableAssessments(res.data.data || []);
-      } catch (err) {
-        console.error("Failed to fetch assessments:", err);
-        setAvailableAssessments([]);
-      }
-    }
-  }}
-  disabled={!matchedUser}
->
-  <option value="">Select Course</option>
-  {courses.map((c) => (
-    <option key={c.id} value={c.id}>
-      {c.title}
-    </option>
-  ))}
-</select>
+      {/* Belt No Input */}
+      <input
+        type="text"
+        placeholder="Enter Belt No"
+        className="border p-2 rounded w-full"
+        value={beltInput}
+        onChange={(e) => setBeltInput(e.target.value)}
+      />
 
-{/* Assessment Dropdown */}
-<select
-  className="border p-2 rounded"
-  value={selectedAssessment}
-  onChange={(e) => setSelectedAssessment(e.target.value)}
-  disabled={!selectedCourse || availableAssessments.length === 0}
->
-  <option value="">Select Assessment</option>
-  {availableAssessments.map((a) => (
-    <option key={a.id} value={a.id}>
-      {a.title}
-    </option>
-  ))}
-</select>
+      <button
+        className="bg-gradient-to-r from-red-600 to-blue-700 text-gray-200 px-4 py-2 rounded"
+        onClick={handleVerifyBelt}
+      >
+        Verify User
+      </button>
 
-{/* Assign Button */}
-<button
-  className="bg-gradient-to-r from-red-600 to-blue-700 text-gray-200 px-4 py-2 rounded"
-  onClick={() => {
-    if (!matchedUser || !selectedCourse || !selectedAssessment) {
-      return alert("Verify user, select course & assessment");
-    }
-    assignAssessment(matchedUser.id, selectedAssessment);
-  }}
->
-  Assign
-</button>
+      {/* Course Dropdown */}
+      <select
+        className="border p-2 rounded w-full bg-gray-900 text-gray-200"
+        value={selectedCourse}
+        onChange={async (e) => {
+          const cid = e.target.value;
+          setSelectedCourse(cid);
+          setSelectedAssessment("");
 
-</div>
+          if (cid) {
+            const res = await axios.get(`${API_BASE}/assessments/by-course/${cid}`, {
+              headers: { Authorization: `Bearer ${token}` }
+            });
+            setAvailableAssessments(res.data.data || []);
+          }
+        }}
+        disabled={!matchedUser}
+      >
+        <option value="">Select Course</option>
+        {courses.map((c) => (
+          <option key={c.id} value={c.id}>{c.title}</option>
+        ))}
+      </select>
 
-        )}
+      {/* Assessment Dropdown */}
+      <select
+        className="border p-2 rounded w-full bg-gray-900 text-gray-200"
+        value={selectedAssessment}
+        onChange={(e) => setSelectedAssessment(e.target.value)}
+        disabled={!selectedCourse || availableAssessments.length === 0}
+      >
+        <option value="">Select Assessment</option>
+        {availableAssessments.map((a) => (
+          <option key={a.id} value={a.id}>{a.title}</option>
+        ))}
+      </select>
+
+      {/* Assign Button */}
+      <button
+        className="bg-gradient-to-r from-red-600 to-blue-700 text-gray-200 px-4 py-2 rounded col-span-full md:col-span-1"
+        onClick={() => {
+          if (!matchedUser || !selectedCourse || !selectedAssessment)
+            return alert("Verify user, select course & assessment");
+
+          assignAssessment(matchedUser.id, selectedAssessment);
+        }}
+      >
+        Assign
+      </button>
+    </div>
+
+    {/* 2️⃣ Show Selected User */}
+    {matchedUser && (
+      <>
+        <p className="text-gray-200 mb-6">
+          <strong>User:</strong> {matchedUser.name} · {matchedUser.rank} · {matchedUser.belt}
+        </p>
+
+        {/* 3️⃣ Assigned Assessments Table */}
+        <div className="bg-gray-800 rounded p-4 border border-gray-700">
+          <h4 className="text-white font-semibold mb-4">
+            Assigned Assessments
+          </h4>
+
+          {loadingAssigned ? (
+            <div className="text-gray-400">Loading assignments...</div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-sm">
+                <thead>
+                  <tr className="text-left border-b border-gray-700">
+                    <th className="py-2 text-gray-400">Assessment</th>
+                    <th className="py-2 text-gray-400">Course</th>
+                    <th className="py-2 text-gray-400">Assigned At</th>
+                    <th className="py-2 text-gray-400">Actions</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {assignedList.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="py-4 text-center text-gray-400">
+                        No assigned assessments
+                      </td>
+                    </tr>
+                  ) : (
+                    assignedList.map((a) => {
+                      const assess = availableAssessments.find(
+                        (x) => x.id == a.assessment_id
+                      );
+                      const course = courses.find(
+                        (c) => c.id === assess?.course_id
+                      );
+
+                      return (
+                        <tr key={a.id} className="border-b border-gray-700">
+                          <td className="py-2 text-gray-200">
+                            {assess?.title ?? a.assessment_id}
+                          </td>
+
+                          <td className="py-2 text-gray-200">
+                            {course?.title ?? "-"}
+                          </td>
+
+                          <td className="py-2 text-gray-400">
+                            {a.assigned_at
+                              ? new Date(a.assigned_at).toLocaleString()
+                              : "-"}
+                          </td>
+
+                          <td className="py-2 flex gap-2">
+                            <button
+                              className="border border-gray-500 text-gray-300 px-2 py-1 rounded text-xs"
+                              onClick={() => {
+                                navigator.clipboard.writeText(
+                                  `${API_BASE}/assessments/${a.assessment_id}`
+                                );
+                                alert("Copied link!");
+                              }}
+                            >
+                              Copy
+                            </button>
+
+                            <button
+                              className="bg-red-700 text-white px-2 py-1 rounded text-xs"
+                              onClick={() => unassign(a.id)}
+                            >
+                              Remove
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </>
+    )}
+  </div>
+)}
+
+
+        
+
+{activeTab === "results" && (
+<div className="overflow-x-auto bg-white rounded shadow">
+          <table className="min-w-full divide-y">
+            <thead className="bg-gray-50">
+              <tr>
+                <th className="px-4 py-3 text-left text-sm font-medium">#</th>
+                <th className="px-4 py-3 text-left text-sm font-medium">User</th>
+                <th className="px-4 py-3 text-left text-sm font-medium">Assessment</th>
+                <th className="px-4 py-3 text-left text-sm font-medium">Score</th>
+                <th className="px-4 py-3 text-left text-sm font-medium">Percentage</th>
+                <th className="px-4 py-3 text-left text-sm font-medium">Grade</th>
+                <th className="px-4 py-3 text-left text-sm font-medium">Result PDF</th>
+                <th className="px-4 py-3 text-left text-sm font-medium">Certificate</th>
+                <th className="px-4 py-3 text-left text-sm font-medium">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody className="divide-y">
+              {results.length === 0 && (
+                <tr>
+                  <td className="px-4 py-6 text-center text-gray-500" colSpan={9}>
+                    No results found.
+                  </td>
+                </tr>
+              )}
+
+              {results.map((r, idx) => (
+                <tr key={r.id || idx} className="">
+                  <td className="px-4 py-3 text-sm">{idx + 1}</td>
+
+                  <td className="px-4 py-3 text-sm">
+                    {r.username || r.user?.username || r.user_id || "User"}
+                  </td>
+
+                  <td className="px-4 py-3 text-sm">
+                    {r.assessment_title || r.assessment?.title || `Assessment ${r.assessment_id}`}
+                  </td>
+
+                  <td className="px-4 py-3 text-sm">{r.score}/{r.total_questions}</td>
+
+                  <td className="px-4 py-3 text-sm">{Number(r.percentage || 0).toFixed(2)}%</td>
+
+                  <td className="px-4 py-3 text-sm">{r.grade || "-"}</td>
+
+                  {/* Result PDF column */}
+                  <td className="px-4 py-3 text-sm">
+                    {r.result_pdf_url ? (
+                      <div className="flex gap-2">
+                        <a href={r.result_pdf_url} target="_blank" rel="noreferrer" className="text-blue-600 underline">
+                          View
+                        </a>
+                        <a href={r.result_pdf_url} download className="text-green-600 underline">
+                          Download
+                        </a>
+                      </div>
+                    ) : (
+                      <span className="text-yellow-700 font-medium">Pending</span>
+                    )}
+                  </td>
+
+                  {/* Certificate column */}
+                  <td className="px-4 py-3 text-sm">
+                    {r.certificate_url ? (
+                      <div className="flex gap-2">
+                        <a href={r.certificate_url} target="_blank" rel="noreferrer" className="text-green-600 underline">
+                          View
+                        </a>
+                        <a href={r.certificate_url} download className="text-yellow-600 underline">
+                          Download
+                        </a>
+                      </div>
+                    ) : (
+                      <span className="text-gray-500">Pending</span>
+                    )}
+                  </td>
+
+                  {/* Actions */}
+                  <td className="px-4 py-3 text-sm">
+                    {!r.certificate_url ? (
+                      <button
+                        onClick={() => handleGenerate(r.id)}
+                        disabled={generatingId === r.id}
+                        className="px-3 py-1 bg-blue-600 text-white rounded mr-2 disabled:opacity-60"
+                      >
+                        {generatingId === r.id ? "Generating..." : "Generate Certificate"}
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => {
+                          if (!window.confirm("Re-generate certificate? This will overwrite existing file.")) return;
+                          handleGenerate(r.id);
+                        }}
+                        className="px-3 py-1 bg-gray-500 text-white rounded"
+                      >
+                        Re-generate
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+   
 
 
         {/* Reports */}

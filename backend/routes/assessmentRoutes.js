@@ -6,6 +6,7 @@ import multer from "multer";
 import fs from "fs";
 import { getAssessmentQuestions, checkPreviousAttempt } from "../controllers/assessmentController.js";
 import csv from "csv-parser";
+import { submitAssessment } from "../controllers/assessmentController.js";
 
 
 const upload = multer({ dest: "uploads/" }); // Temporary storage
@@ -13,6 +14,28 @@ const router = express.Router();
 router.get("/:courseId/:assessmentId/questions", requireAuth, getAssessmentQuestions);
 router.get("/assessment/:courseId/:assessmentId/check", checkPreviousAttempt);
 
+// --- GET all assessments for a course (Admin + SuperAdmin assign) ---
+router.get("/by-course/:courseId", requireAuth, async (req, res) => {
+  try {
+    // Only Admin + SuperAdmin should be allowed to assign
+    if (!["SuperAdmin", "superadmin", "Admin", "admin"].includes(req.user.role)) {
+      return res.status(403).json({ success: false, message: "Not authorized" });
+    }
+
+    const { courseId } = req.params;
+
+    const result = await pool.query(
+      `SELECT * FROM assessments WHERE course_id = $1 ORDER BY created_at DESC`,
+      [courseId]
+    );
+
+    return res.json({ success: true, data: result.rows });
+
+  } catch (err) {
+    console.error("by-course error:", err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+});
 
 // --- GET all assessments ---
 router.get("/", requireAuth, async (req, res) => {
@@ -295,7 +318,7 @@ router.post("/:courseId/:assessmentId/questions/upload-csv", upload.single("file
 
 
 
-
+router.post("/submit", requireAuth, submitAssessment);
 
 
 

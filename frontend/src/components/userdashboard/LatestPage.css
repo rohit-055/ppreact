@@ -1,0 +1,445 @@
+:root { 
+  --primary: #4F46E5;
+  --primary-light: #6366F1;
+  --primary-dark: #000715;
+  --secondary: #10B981;
+  --accent: #F59E0B;
+  --danger: #EF4444;
+  --light: #F9FAFB;
+  --dark: #1F2937;
+  --gray-100: #F3F4F6;
+  --gray-200: #E5E7EB;
+  --gray-300: #D1D5DB;
+  --gray-400: #9CA3AF;
+  --gray-500: #6B7280;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.5;
+  color: var(--dark);
+  background-color: #cad0d4;
+}
+
+/* Modern Container */
+.modern-container {
+  padding: 0 0px;
+}
+
+/* Header Styles */
+.modern-header {
+  text-align: center;
+  padding: 152px 0 125px;
+  background: #000715;
+  color: white;
+  border-radius: 0 0 16px 16px;
+  margin-bottom: 40px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.modern-header h1 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+  letter-spacing: -0.5px;
+}
+
+.subtitle {
+  font-size: 1.1rem;
+  opacity: 0.9;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* Main Content */
+.modern-main {
+    /* padding-bottom: 60px; */
+    padding: 0px 40px 0px 40px;
+}
+
+/* Tabs */
+.tabs-container {
+  display: flex;
+  background: var(--gray-100);
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: inset 0 0 0 1px var(--gray-200);
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-weight: 500;
+  color: var(--gray-500);
+}
+
+.tab:hover {
+  background: var(--gray-200);
+  color: var(--dark);
+}
+
+.tab.active {
+  background: white;
+  color: var(--primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+  font-weight: 600;
+}
+
+/* Section Wrapper */
+.modern-section {
+  background: white;
+  border: 1px solid var(--gray-200);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 32px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+  transition: all 0.3s ease;
+}
+
+.modern-section:hover {
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  border-color: var(--primary-light);
+}
+
+.modern-section h2 {
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin-bottom: 20px;
+  color: var(--dark);
+  border-left: 4px solid var(--primary);
+  padding-left: 12px;
+}
+
+/* Notices / Manuals / Archives containers */
+.notices-container,
+.manuals-container,
+.archives-container {
+  max-height: 400px; /* Set a max height */
+  min-height: 250px; /* Set a min height */
+  overflow-y: hidden; /* Changed to hidden to let slick manage scrolling */
+  overflow-x: hidden;
+  padding: 10px;
+  background: #f9fafb;
+  border-radius: 8px;
+}
+
+/* Slick vertical fix */
+.slick-vertical .slick-slide {
+  display: block !important;
+  height: auto !important;
+  margin-bottom: 12px;
+}
+
+/* Notice / Manual / Archive Cards */
+.notice-card,
+.manual-card,
+.archive-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  /* Ensure flex properties are applied correctly within the slick slide */
+  display: flex; /* Keep this */
+  flex-direction: row; /* Changed to row for icon and content side-by-side */
+  align-items: flex-start; /* Align items to the start */
+  gap: 16px; /* Add gap between icon and content */
+  height: 140px; /* Consistent height */
+  overflow: hidden; /* clip extra text */
+  cursor: pointer; /* Added for consistency with original notice-card */
+  transition: transform 0.2s ease, box-shadow 0.2s ease; /* Added for consistency */
+}
+
+.notice-card:hover {
+  transform: scale(1.03);
+  box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+}
+
+.notice-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0; /* Prevent icon from shrinking */
+  background-color: var(--gray-100); /* Added a background for visibility */
+}
+
+/* Add styling for the content wrapper inside the notice card */
+.notice-content {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1; /* Allow content to take available space */
+  justify-content: space-between; /* Distribute space vertically */
+  overflow: hidden; /* Hide overflowing text */
+}
+
+/* Title inside cards */
+.notice-card h3,
+.manual-card h3,
+.archive-card h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Description inside cards */
+.notice-card p,
+.manual-card p,
+.archive-card p {
+  font-size: 0.875rem;
+  line-height: 1.3;
+  color: #4b5563;
+  flex-grow: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Date or footer section */
+.notice-card .notice-date,
+.archive-card .archive-date {
+  font-size: 0.75rem;
+  color: #9ca3af;
+  text-align: right;
+  margin-top: auto; /* Push date to the bottom */
+}
+
+/* Carousel Sections */
+.carousel-section {
+  margin-bottom: 40px;
+}
+
+.carousel-section h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 20px;
+  color: var(--dark);
+  position: relative;
+  display: inline-block;
+}
+
+.carousel-section h2::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  width: 50px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary), transparent);
+  border-radius: 3px;
+}
+
+.app-card {
+  min-width: 320px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  border-top: 4px solid;
+  border: 2px solid #000715;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-image {
+  height: 180px;
+  overflow: hidden;
+}
+
+.app-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.app-card:hover .app-image img {
+  transform: scale(1.05);
+}
+
+.app-details {
+  padding: 20px;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-details h3 {
+  font-size: 1.2rem;
+  margin-bottom: 8px;
+  color: var(--dark);
+}
+
+.app-details p {
+  color: var(--gray-500);
+  margin-bottom: 16px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.app-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+}
+
+.release-date {
+  font-size: 0.85rem;
+  color: var(--gray-400);
+}
+
+.status-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+.status-badge.upcoming {
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--secondary);
+}
+
+.status-badge.testing {
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--accent);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .modern-header {
+    padding: 40px 0;
+  }
+  
+  .modern-header h1 {
+    font-size: 2rem;
+  }
+  
+  .tabs-container {
+    flex-direction: column;
+  }
+  
+  .app-card {
+    min-width: 280px;
+  }
+}
+.vertical-slider .slick-track {
+  display: flex !important;
+  flex-direction: column !important;  /* stack slides vertically */
+}
+
+.vertical-slider .slick-slide > div {
+  margin-bottom: 15px; /* spacing between cards */
+}
+/* Ticker container */
+.vertical-ticker {
+  max-height: 400px;
+  overflow: hidden;
+  position: relative;
+  background: #f9fafb;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+/* Wrapper with animation */
+.ticker-wrapper {
+  display: flex;
+  flex-direction: column;
+  animation: scroll-up 12s linear infinite;
+}
+
+/* Pause animation on hover */
+.vertical-ticker:hover .ticker-wrapper {
+  animation-play-state: paused;
+}
+
+@keyframes scroll-up {
+  0% {
+    transform: translateY(0%);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
+/* Cards styling */
+.notice-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 16px;
+  height: 140px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.notice-card:hover {
+  transform: scale(1.03);
+  box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+}
+
+.notice-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+  background-color: var(--gray-100);
+}
+
+.notice-content {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.notice-content h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notice-content p {
+  font-size: 0.875rem;
+  line-height: 1.3;
+  color: #4b5563;
+  flex-grow: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notice-date {
+  font-size: 0.75rem;
+  color: #9ca3af;
+  text-align: right;
+  margin-top: auto;
+}

@@ -10,6 +10,7 @@ import coursesRoutes from "./routes/coursesRoutes.js";
 import assessmentRoutes from "./routes/assessmentRoutes.js";
 import translationRoutes from "./routes/translationsRoutes.js";
 import questionsRoutes from "./routes/questionsRoutes.js";
+import resultRoutes from "./routes/results.js";
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -23,10 +24,14 @@ app.use(cors({
 app.use(express.json());
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 // Serve images from /public
 app.use("/public", express.static(path.join(__dirname, "public")));
 // --- Serve static images ---
 app.use("/images", express.static("public/images"));
+// serve uploaded PDFs
+app.use("/uploads/results", express.static(path.join(__dirname, "uploads", "results")));
 // Simple healthcheck
 app.get("/api/health", async (_, res) => {
   try {
@@ -45,5 +50,6 @@ app.use("/api/courses", coursesRoutes);
 app.use("/api/assessments", assessmentRoutes);
 app.use("/api/translations", translationRoutes);
 app.use("/api/questions", questionsRoutes);
+app.use("/api", resultRoutes);
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`🚀 Server running on http://localhost:${PORT}`));

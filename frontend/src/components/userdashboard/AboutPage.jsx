@@ -4,16 +4,22 @@ import EmergencySidebar from "./EmergencySidebar";
 const AboutPage = () => {
   return (
     <>
+             <div className="absolute inset-0">
+                <div className="absolute top-20 left-10 w-48 md:w-72 h-48 md:h-72 bg-red-700 rounded-full mix-blend-screen filter blur-3xl opacity-30 animate-pulse"></div>
+                <div className="absolute top-40 right-10 w-48 md:w-72 h-48 md:h-72 bg-blue-700 rounded-full mix-blend-screen filter blur-3xl opacity-30 animate-pulse delay-1000"></div>
+                <div className="absolute -bottom-8 left-20 w-48 md:w-72 h-48 md:h-72 bg-yellow-600 rounded-full mix-blend-screen filter blur-3xl opacity-30 animate-pulse delay-2000"></div>
+            </div>
       {/* Hero Section */}
       <section
         className="about-hero text-white py-12 text-center"
         style={{ backgroundColor: "#000715" }}
       >
-        <h1>About Us</h1>
+        <h1 className="text-3xl md:text-5xl font-extrabold text-yellow-400">About Us</h1>
+        <p className="text-sm md:text-lg text-gray-300">Transforming knowledge into opportunities, one course at a time.</p>
       </section>
 
       {/* Sidebar + About Layout */}
-      <div className="container-fluid py-4">
+      <div className="container-fluid py-4 bg-black">
         <div className="row">
           {/* ✅ Emergency Sidebar LEFT (Sticky) */}
           <div className="col-md-3">
@@ -23,7 +29,7 @@ const AboutPage = () => {
           </div>
 
           {/* ✅ About Section on the RIGHT */}
-          <div className="col-md-9">
+          <div className="col-md-9 text-white">
             <div className="About-section">
               <h3 className="text-center text-white"></h3>
             </div>
@@ -41,7 +47,7 @@ const AboutPage = () => {
                   className="me-3"
                   style={{ width: "80px", height: "80px" }}
                 />
-                <p>
+                <p className="text-white">
                   Punjab Police has a long-standing tradition of professionalism,
                   courage, and service to the people. To meet the demands of
                   modern law enforcement, the Punjab Police Training Program
@@ -228,4 +234,4 @@ const AboutPage = () => {
   );
 };
 
-export default AboutPage;
+export default AboutPage;

@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Play, Users, BookOpen, Award, ChevronRight, Shield, Target, Zap } from 'lucide-react';
+import { useNavigate } from 'react-router-dom'; // 👈 added for navigation
 
 const HeroSection = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isVisible, setIsVisible] = useState(false);
+  const navigate = useNavigate(); // 👈 initialize navigate
 
   useEffect(() => {
     setIsVisible(true);
@@ -39,8 +41,8 @@ const HeroSection = () => {
   ];
 
   const features = [
-    { icon: Target, title: "Specialized Training", desc: "Advanced modules for different police departments" },
-    { icon: Zap, title: "Interactive Learning", desc: "Engaging simulations and real-world scenarios" },
+    { icon: Target, title: "Our Apps/Portals", desc: "Advanced modules for different police departments" },
+    { icon: Zap, title: "Other Central Portal", desc: "Engaging simulations and real-world scenarios" },
     { icon: Award, title: "Certification", desc: "Official certificates upon course completion" }
   ];
 
@@ -68,7 +70,7 @@ const HeroSection = () => {
       <div className="relative z-10 container mx-auto px-6 py-8">
         {/* Header */}
         <header className="flex justify-between items-center mb-16">
-          <div className="flex items-center space-x-4">
+          {/* <div className="flex items-center space-x-4">
             <div className="w-12 h-12 bg-gradient-to-br from-red-600 to-blue-700 rounded-lg flex items-center justify-center shadow-lg">
               <Shield className="w-8 h-8 text-white" />
             </div>
@@ -76,7 +78,7 @@ const HeroSection = () => {
               <h1 className="text-2xl font-bold text-yellow-400">Punjab Police</h1>
               <p className="text-gray-300 text-sm">Training Portal</p>
             </div>
-          </div>
+          </div> */}
           <nav className="hidden md:flex space-x-8">
             {['Courses', 'Certifications', 'Resources', 'Support'].map((item) => (
               <a
@@ -100,16 +102,23 @@ const HeroSection = () => {
             <h3 className="text-2xl text-gray-300 mb-4 font-light">{slides[currentSlide].subtitle}</h3>
             <p className="text-lg text-gray-400 mb-8">{slides[currentSlide].description}</p>
 
+            {/* ✅ Updated Buttons with navigation */}
             <div className="flex flex-wrap gap-4 mb-8">
-              <button className="group bg-gradient-to-r from-red-600 to-blue-700 hover:from-red-700 hover:to-blue-800 text-white px-8 py-4 rounded-lg font-semibold flex items-center space-x-2 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-2xl">
+              <button
+                onClick={() => navigate('/mylearning')} // 👈 redirects to MyLearning.jsx
+                className="group bg-gradient-to-r from-red-600 to-blue-700 hover:from-red-700 hover:to-blue-800 text-white px-8 py-4 rounded-lg font-semibold flex items-center space-x-2 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-2xl"
+              >
                 <Play className="w-5 h-5" />
                 <span>Start Training</span>
                 <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>
 
-              <button className="border-2 border-gray-500 text-gray-300 hover:bg-gray-800 px-8 py-4 rounded-lg font-semibold transition-all duration-300">
-                View Catalog
-              </button>
+              {/* <button
+                onClick={() => navigate('/calendar')} // 👈 redirect to calendar page
+                className="border-2 border-gray-500 text-gray-300 hover:bg-gray-800 px-8 py-4 rounded-lg font-semibold transition-all duration-300"
+              >
+                View Calendar
+              </button> */}
             </div>
 
             {/* Indicators */}
@@ -134,20 +143,35 @@ const HeroSection = () => {
                 <div className="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
               </div>
               <div className="grid gap-4">
-                {features.map((feature, index) => (
-                  <div
-                    key={index}
-                    className="flex items-center space-x-4 p-4 bg-white/5 rounded-lg border border-white/10 hover:bg-white/10 transition-all duration-300 cursor-pointer group"
+{features.map((feature, index) => (
+  <div
+    key={index}
+    className="flex items-center space-x-4 p-4 bg-white/5 rounded-lg border border-white/10 hover:bg-white/10 transition-all duration-300 cursor-pointer group"
+                    onClick={() => {
+                      // ✅ Scroll logic
+                      if (feature.title === "Our Apps/Portals") {
+                        document.getElementById("app-section")?.scrollIntoView({
+                          behavior: "smooth",
+                          block: "center",
+                        });
+                      } else if (feature.title === "Other Central Portal") {
+                        document.getElementById("other-portal")?.scrollIntoView({
+                          behavior: "smooth",
+                          block: "center",
+                        });
+                      }
+                    }}
                   >
-                    <div className="w-10 h-10 bg-gradient-to-br from-red-600 to-blue-700 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
-                      <feature.icon className="w-5 h-5 text-white" />
-                    </div>
-                    <div>
-                      <h4 className="text-white font-semibold">{feature.title}</h4>
-                      <p className="text-gray-300 text-sm">{feature.desc}</p>
-                    </div>
-                  </div>
-                ))}
+    <div className="w-10 h-10 bg-gradient-to-br from-red-600 to-blue-700 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
+      <feature.icon className="w-5 h-5 text-white" />
+    </div>
+    <div>
+      <h4 className="text-white font-semibold">{feature.title}</h4>
+      <p className="text-gray-300 text-sm">{feature.desc}</p>
+    </div>
+  </div>
+))}
+
               </div>
             </div>
           </div>
@@ -155,7 +179,7 @@ const HeroSection = () => {
 
         {/* Stats */}
         <div className={`transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          {/* <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {stats.map((stat, index) => (
               <div key={index} className="text-center group">
                 <div className="bg-white/5 backdrop-blur-md border border-white/20 rounded-xl p-6 hover:bg-white/10 transition-all duration-300 transform hover:scale-105">
@@ -167,7 +191,7 @@ const HeroSection = () => {
                 </div>
               </div>
             ))}
-          </div>
+          </div> */}
         </div>
       </div>
     </div>
@@ -175,3 +199,4 @@ const HeroSection = () => {
 };
 
 export default HeroSection;
+                  

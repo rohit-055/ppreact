@@ -121,16 +121,57 @@ router.post("/enroll", requireAuth, async (req, res) => {
       return res.status(400).json({ success: false, message: "courseId required" });
     }
 
+    // Check if already enrolled
+    const exists = await pool.query(
+      "SELECT * FROM enrollments WHERE course_id=$1 AND user_id=$2",
+      [courseId, userId]
+    );
+
+    if (exists.rowCount > 0) {
+      return res.json({ success: false, message: "Already enrolled" });
+    }
+
+    // Insert new enrollment
     await pool.query(
       "INSERT INTO enrollments (course_id, user_id) VALUES ($1, $2)",
       [courseId, userId]
     );
 
-    res.json({ success: true, message: "Enrolled successfully" });
+    // Fetch updated enrolled course IDs
+    const enrolled = await pool.query(
+      "SELECT course_id FROM enrollments WHERE user_id=$1",
+      [userId]
+    );
+
+    const enrolledCourseIds = enrolled.rows.map((r) => r.course_id);
+
+    res.json({
+      success: true,
+      message: "Enrolled successfully",
+      enrolledCourses: enrolledCourseIds,
+    });
   } catch (err) {
     console.error("Enroll error:", err);
     res.status(500).json({ success: false, message: "Server error" });
   }
 });
+// --- GET my enrolled courses ---
+router.get("/my/enrolled", requireAuth, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT e.course_id, c.title, c.img, c.description, c.duration
+       FROM enrollments e
+       JOIN courses c ON c.id = e.course_id
+       WHERE e.user_id = $1`,
+      [req.user.id]
+    );
+
+    res.json({ success: true, data: result.rows });
+  } catch (err) {
+    console.error("Fetch enrolled error:", err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+});
+
 
 export default router;

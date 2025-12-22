@@ -2,10 +2,10 @@
 
 /* General Layout */
 .icjs-container {
-  font-family: "Segoe UI", Roboto, sans-serif;
-  color: #222;
-  background: #cad0d4;
-  padding-bottom: 50px;
+    font-family: "Segoe UI", Roboto, sans-serif;
+    color: #fff;
+    background: #212529;
+    padding-bottom: 50px;
 }
 
 /* Hero Banner */
@@ -49,12 +49,13 @@
 
 /* Tabs */
 .icjs-tabs {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 25px auto;
-  max-width: 100%;
-  padding: 0 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 100%;
+    padding: 25px;
+    position: relative;
+    z-index: 10;
 }
 
 .icjs-tab-buttons {
@@ -124,16 +125,17 @@
 /* Overview Section */
 .overview-section {
     
-    max-width: 100%;
+    max-width: 1330px;
     margin: auto;
   padding: 20px;
 }
 
 .overview-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 25px;
-  margin-top: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+    margin-top: 20px;
+    align-items: center;
 }
 
 .overview-grid ul li {
@@ -176,7 +178,7 @@
 
 /* Materials */
 .materials-section {
-  max-width: 1100px;
+  max-width: 1330px;
   margin: auto;
   padding: 20px;
 }
@@ -189,8 +191,8 @@
 }
 
 .resource-card {
-  background: #fff;
-  padding: 15px;
+  /* background: #fff; */
+  padding: 60px 30px;
   border-radius: 12px;
   box-shadow: 0 3px 10px rgba(0,0,0,0.1);
   display: flex;
@@ -212,7 +214,7 @@
 
 /* Quiz */
 .quiz-section {
-  max-width: 900px;
+  max-width: 1290px;
   margin: auto;
   padding: 20px;
 }
@@ -238,7 +240,7 @@
 }
 
 .question-card {
-  background: #fff;
+  background: #2b2f32;
   padding: 20px;
   border-radius: 12px;
   box-shadow: 0 3px 12px rgba(0,0,0,0.1);
@@ -256,7 +258,7 @@
   margin: 8px 0;
   padding: 10px;
   border-radius: 8px;
-  background: #f9fafc;
+  background: #2b2f32;
   cursor: pointer;
   transition: 0.2s;
 }
@@ -265,9 +267,9 @@
   margin-right: 8px;
 }
 
-.options label:hover {
+/* .options label:hover {
   background: #eef3ff;
-}
+} */
 
 /* Quiz Navigation */
 .quiz-nav {
@@ -296,4 +298,7 @@
   justify-content: space-around;
   margin: 20px 0 15px;
   font-weight: 600;
+}
+ul.icon_colour i {
+    color: #ffc107;
 }

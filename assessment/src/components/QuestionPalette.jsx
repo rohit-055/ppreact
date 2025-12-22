@@ -1,4 +1,4 @@
-// src/components/QuestionPalette.jsx
+
 import React from "react";
 
 function QuestionPalette({

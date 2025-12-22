@@ -109,6 +109,67 @@ const FeaturesSection = () => {
           </div>
         </div>
       </div>
+      {/* ✅ Responsive Styles */}
+      <style>
+        {`
+        /* DOTS */
+        .dots {
+          display: flex;
+        }
+        .dot {
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+          background: #0A6EFF;
+          transition: 0.3s;
+        }
+        .dot.active {
+          background: #ffc107;
+          transform: scale(1.3);
+        }
+
+        /* ICON SIZE */
+        .icon-image {
+          width: 36px;
+          height: 36px;
+          transition: 0.3s ease;
+        }
+        .icon-image.active {
+          transform: scale(1.2);
+        }
+
+        /* CIRCULAR RESPONSIVE */
+        @media (max-width: 640px) {
+          .feature-icon {
+            transform: scale(0.75);
+          }
+            .features-container {
+              padding-left: unset;
+            }
+              .features-container {
+                flex-direction: column;
+              }
+              // .ring2 {
+              //   width: 180px;
+              //   height: 180px;
+              // }
+        }
+
+        @media (max-width: 480px) {
+          .circle-layout {
+            width: 240px !important;
+            height: 240px !important;
+          }
+          .icon-image {
+            width: 30px;
+            height: 30px;
+          }
+          .features-container {
+            padding-left: unset;
+          }
+        }
+      `}
+      </style>
     </section>
   );
 };
